@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   ArrowRight,
+  Building2,
+  ChevronLeft,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -13,15 +15,20 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  EyeOff,
   FolderPlus,
   Heart,
   House,
   LayoutDashboard,
   Lightbulb,
   Link2,
+  LockKeyhole,
+  LogOut,
+  Mail,
   MapPin,
   Moon,
   PackagePlus,
+  Phone,
   Pause,
   Pencil,
   Play,
@@ -37,6 +44,7 @@ import {
   Tag,
   Trash2,
   Truck,
+  UserRound,
   UtensilsCrossed,
   Wallet,
   X,
@@ -120,6 +128,8 @@ function App() {
   const [previewOpen, setPreviewOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [authenticated, setAuthenticated] = useState(false)
+  const [authView, setAuthView] = useState<'login' | 'register'>('login')
 
   const categories = useMemo(() => ['Tudo', ...categoryList], [categoryList])
   const filteredProducts = useMemo(() => products.filter((product) => {
@@ -222,6 +232,30 @@ function App() {
     }
   }
 
+  const startDemoSession = (email: string) => {
+    // A autenticação real será conectada ao endpoint de login do Backend.
+    // Por enquanto, este acesso serve apenas para navegar pelo protótipo.
+    if (!email.trim()) return
+    setAuthenticated(true)
+    setPage('inicio')
+    showNotice('Você entrou no ambiente de demonstração. A autenticação real será conectada à API.')
+  }
+
+  if (!authenticated) {
+    if (authView === 'register') {
+      return <RegisterScreen onBackToLogin={() => setAuthView('login')} />
+    }
+
+    return (
+      <LoginScreen
+        onLogin={startDemoSession}
+        onForgotPassword={() => showNotice('A recuperação de senha será habilitada quando conectarmos a API.')}
+        onCreateAccount={() => setAuthView('register')}
+        notice={notice}
+      />
+    )
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -263,6 +297,7 @@ function App() {
               <button className="state-toggle" onClick={toggleStore}>{storeOpen ? 'Fechar' : 'Abrir'}</button>
             </div>
             <button className="top-help" onClick={() => setHelpOpen(true)} aria-label="Ajuda"><CircleHelp size={16} /></button>
+            <button className="logout-button" onClick={() => setAuthenticated(false)} aria-label="Sair do painel"><LogOut size={15} /><span>Sair</span></button>
             <div className="top-avatar">AC</div>
           </div>
         </header>
@@ -284,6 +319,260 @@ function App() {
       {previewOpen && <StorePreviewModal store={store} storeOpen={storeOpen} products={products} onClose={() => setPreviewOpen(false)} />}
       {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} onNavigate={(nextPage) => { setPage(nextPage); setHelpOpen(false) }} />}
       {notice && <div className="toast"><CheckCircle2 size={17} />{notice}</div>}
+    </div>
+  )
+}
+
+function LoginScreen({ onLogin, onForgotPassword, onCreateAccount, notice }: {
+  onLogin: (email: string) => void
+  onForgotPassword: () => void
+  onCreateAccount: () => void
+  notice: string
+}) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onLogin(email)
+  }
+
+  return (
+    <div className="login-page">
+      <div className="login-glow login-glow-one" />
+      <div className="login-glow login-glow-two" />
+      <main className="login-card">
+        <section className="login-story" aria-label="Apresentação do Mesa Alta">
+          <div className="login-story-decoration login-decoration-one" />
+          <div className="login-story-decoration login-decoration-two" />
+          <div className="login-brand-lockup">
+            <span className="login-brand-mark"><Sparkles size={22} strokeWidth={1.8} /></span>
+            <span><strong>mesa alta<span>.</span></strong><small>seu negócio, mais leve</small></span>
+          </div>
+
+          <div className="login-story-content">
+            <span className="login-eyebrow"><span /> FEITO PARA QUEM FAZ ACONTECER</span>
+            <h1>Seu restaurante merece uma rotina <em>mais leve.</em></h1>
+            <p>Pedidos organizados, cardápio sempre atualizado e mais tempo para cuidar do que importa.</p>
+
+            <div className="login-benefit-list">
+              <div><span className="login-benefit-icon"><ClipboardList size={17} /></span><span><strong>Pedidos em ordem</strong><small>Acompanhe cada pedido sem se perder.</small></span></div>
+              <div><span className="login-benefit-icon"><UtensilsCrossed size={17} /></span><span><strong>Cardápio na mão</strong><small>Altere produtos e disponibilidade rapidinho.</small></span></div>
+              <div><span className="login-benefit-icon"><Store size={17} /></span><span><strong>Sua loja no seu ritmo</strong><small>Abra ou feche quando precisar.</small></span></div>
+            </div>
+          </div>
+
+          <div className="login-story-bottom">
+            <div className="login-mini-avatars"><span>AC</span><span>JP</span><span>ML</span></div>
+            <p>Mais organização no balcão.<br /><strong>Mais leveza no seu dia.</strong></p>
+            <Sparkles size={22} className="login-bottom-spark" />
+          </div>
+        </section>
+
+        <section className="login-form-panel">
+          <div className="login-form-topline"><span className="login-mobile-brand"><Sparkles size={19} /> mesa alta<span>.</span></span><span className="login-access-label"><LockKeyhole size={13} /> ÁREA DO RESTAURANTE</span></div>
+          <div className="login-heading">
+            <span className="login-welcome-icon"><Store size={19} /></span>
+            <p>QUE BOM TER VOCÊ POR AQUI!</p>
+            <h2>Entre na sua conta</h2>
+            <span>Acesse o painel e deixe o dia fluir.</span>
+          </div>
+
+          <form className="login-form" onSubmit={handleSubmit}>
+            <label htmlFor="restaurant-email">E-mail</label>
+            <div className="login-input-wrap">
+              <Mail size={17} />
+              <input
+                id="restaurant-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="voce@seurestaurante.com.br"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
+
+            <div className="login-password-label"><label htmlFor="restaurant-password">Senha</label><button type="button" onClick={onForgotPassword}>Esqueci minha senha</button></div>
+            <div className="login-input-wrap">
+              <LockKeyhole size={17} />
+              <input
+                id="restaurant-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Digite sua senha"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+              <button className="password-visibility" type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword}>
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+
+            <label className="login-remember"><input type="checkbox" name="remember" /> <span>Manter conectado neste dispositivo</span></label>
+            <button className="login-submit" type="submit">Entrar no painel <ArrowRight size={17} /></button>
+          </form>
+
+          <div className="login-demo-note"><CircleHelp size={16} /><p><strong>Ambiente de demonstração.</strong> O painel será aberto para você conhecer a interface. O login seguro será conectado ao Backend quando a API estiver pronta.</p></div>
+          <div className="login-signup-line">Ainda não tem acesso? <button type="button" onClick={onCreateAccount}>Criar conta do restaurante</button></div>
+          <div className="login-footer"><span>© 2026 Mesa Alta</span><span>Feito para facilitar :)</span></div>
+        </section>
+      </main>
+      {notice && <div className="toast login-toast"><CheckCircle2 size={17} />{notice}</div>}
+    </div>
+  )
+}
+
+
+function RegisterScreen({ onBackToLogin }: { onBackToLogin: () => void }) {
+  const [ownerName, setOwnerName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [restaurantName, setRestaurantName] = useState('')
+  const [businessType, setBusinessType] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [validated, setValidated] = useState(false)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError('')
+    setValidated(false)
+
+    if (password !== confirmPassword) {
+      setFormError('As senhas não coincidem. Confira os dois campos.')
+      return
+    }
+
+    if (password.length < 8) {
+      setFormError('Sua senha precisa ter pelo menos 8 caracteres.')
+      return
+    }
+
+    // O cadastro real será integrado ao endpoint de registro do Backend.
+    // Não armazenamos nem enviamos os dados nesta versão demonstrativa.
+    setValidated(true)
+  }
+
+  return (
+    <div className="login-page register-page">
+      <div className="login-glow login-glow-one" />
+      <div className="login-glow login-glow-two" />
+      <main className="login-card register-card">
+        <section className="login-story" aria-label="Apresentação do Mesa Alta">
+          <div className="login-story-decoration login-decoration-one" />
+          <div className="login-story-decoration login-decoration-two" />
+          <div className="login-brand-lockup">
+            <span className="login-brand-mark"><Sparkles size={22} strokeWidth={1.8} /></span>
+            <span><strong>mesa alta<span>.</span></strong><small>seu negócio, mais leve</small></span>
+          </div>
+
+          <div className="login-story-content">
+            <span className="login-eyebrow"><span /> SEU PRÓXIMO PASSO COMEÇA AQUI</span>
+            <h1>Seu negócio merece um espaço <em>só dele.</em></h1>
+            <p>Crie seu acesso, organize seu cardápio e acompanhe os pedidos em um só lugar.</p>
+            <div className="login-benefit-list">
+              <div><span className="login-benefit-icon"><UserRound size={17} /></span><span><strong>Seu acesso, do seu jeito</strong><small>Uma conta para cuidar do seu estabelecimento.</small></span></div>
+              <div><span className="login-benefit-icon"><UtensilsCrossed size={17} /></span><span><strong>Seu cardápio online</strong><small>Produtos e preços organizados em poucos passos.</small></span></div>
+              <div><span className="login-benefit-icon"><ClipboardList size={17} /></span><span><strong>Pedidos no mesmo lugar</strong><small>Mais clareza para acompanhar a rotina.</small></span></div>
+            </div>
+          </div>
+
+          <div className="login-story-bottom">
+            <div className="login-mini-avatars"><span>AC</span><span>JP</span><span>ML</span></div>
+            <p>Seu restaurante tem sua história.<br /><strong>Vamos organizar o próximo capítulo.</strong></p>
+            <Sparkles size={22} className="login-bottom-spark" />
+          </div>
+        </section>
+
+        <section className="login-form-panel register-form-panel">
+          <div className="login-form-topline">
+            <span className="login-mobile-brand"><Sparkles size={19} /> mesa alta<span>.</span></span>
+            <span className="login-access-label"><LockKeyhole size={13} /> NOVA CONTA</span>
+          </div>
+
+          <div className="register-heading">
+            <button className="register-back-button" type="button" onClick={onBackToLogin}><ChevronLeft size={16} /> Voltar ao login</button>
+            <div className="login-heading register-title-block">
+              <span className="login-welcome-icon"><Building2 size={19} /></span>
+              <p>VAMOS COMEÇAR!</p>
+              <h2>Crie sua conta</h2>
+              <span>Conte um pouquinho sobre você e seu restaurante.</span>
+            </div>
+          </div>
+
+          <form className="register-form" onSubmit={handleSubmit}>
+            <div className="register-field">
+              <label htmlFor="register-owner">Seu nome</label>
+              <div className="login-input-wrap"><UserRound size={17} /><input id="register-owner" name="ownerName" autoComplete="name" placeholder="Como podemos te chamar?" value={ownerName} onChange={(event) => setOwnerName(event.target.value)} required /></div>
+            </div>
+
+            <div className="register-field">
+              <label htmlFor="register-email">E-mail</label>
+              <div className="login-input-wrap"><Mail size={17} /><input id="register-email" name="email" type="email" autoComplete="email" placeholder="voce@seurestaurante.com.br" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
+            </div>
+
+            <div className="register-field">
+              <label htmlFor="register-phone">WhatsApp</label>
+              <div className="login-input-wrap"><Phone size={17} /><input id="register-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(11) 99999-9999" value={phone} onChange={(event) => setPhone(event.target.value)} required /></div>
+            </div>
+
+            <div className="register-field">
+              <label htmlFor="register-restaurant">Nome do estabelecimento</label>
+              <div className="login-input-wrap"><Store size={17} /><input id="register-restaurant" name="restaurantName" autoComplete="organization" placeholder="Ex.: Cantinho da Ana" value={restaurantName} onChange={(event) => setRestaurantName(event.target.value)} required /></div>
+            </div>
+
+            <div className="register-field register-field-full">
+              <label htmlFor="register-business-type">Qual é o tipo do seu negócio?</label>
+              <div className="login-input-wrap register-select-wrap"><UtensilsCrossed size={17} /><select id="register-business-type" name="businessType" value={businessType} onChange={(event) => setBusinessType(event.target.value)} required>
+                <option value="" disabled>Selecione uma opção</option>
+                <option value="Restaurante">Restaurante</option>
+                <option value="Hamburgueria">Hamburgueria</option>
+                <option value="Lanchonete">Lanchonete</option>
+                <option value="Pizzaria">Pizzaria</option>
+                <option value="Marmitaria">Marmitaria</option>
+                <option value="Açaíteria">Açaíteria</option>
+                <option value="Cafeteria">Cafeteria</option>
+                <option value="Outro">Outro</option>
+              </select></div>
+            </div>
+
+            <div className="register-field">
+              <label htmlFor="register-password">Crie uma senha</label>
+              <div className="login-input-wrap">
+                <LockKeyhole size={17} />
+                <input id="register-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required />
+                <button className="password-visibility" type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+              </div>
+            </div>
+
+            <div className="register-field">
+              <label htmlFor="register-confirm-password">Confirme sua senha</label>
+              <div className="login-input-wrap">
+                <LockKeyhole size={17} />
+                <input id="register-confirm-password" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="Digite a senha novamente" minLength={8} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+                <button className="password-visibility" type="button" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? 'Ocultar confirmação' : 'Mostrar confirmação'}>{showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+              </div>
+            </div>
+
+            {formError && <div className="register-feedback is-error" role="alert">{formError}</div>}
+            {validated && <div className="register-feedback is-info" role="status"><CheckCircle2 size={17} /><span><strong>Dados conferidos!</strong> O formulário está pronto. A conta ainda não foi criada: vamos ativar o cadastro quando conectarmos o Backend.</span></div>}
+
+            <div className="register-demo-note"><CircleHelp size={16} /><p><strong>Cadastro demonstrativo.</strong> Seus dados não são enviados nem salvos nesta versão.</p></div>
+            <button className="login-submit register-submit" type="submit">Conferir meus dados <ArrowRight size={17} /></button>
+          </form>
+
+          <div className="login-signup-line register-login-line">Já tem uma conta? <button type="button" onClick={onBackToLogin}>Entrar no Mesa Alta</button></div>
+          <div className="login-footer"><span>© 2026 Mesa Alta</span><span>Feito para facilitar :)</span></div>
+        </section>
+      </main>
     </div>
   )
 }

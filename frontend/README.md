@@ -27,6 +27,17 @@ npm run preview
 
 ## O que está implementado
 
+### Acesso do restaurante
+- Tela inicial de login com e-mail e senha.
+- Tela de cadastro do estabelecimento com dados do responsável, contato, nome e tipo do negócio.
+- Validação de campos obrigatórios, tamanho mínimo da senha e confirmação de senha.
+- Controle para mostrar ou ocultar a senha.
+- Opção visual de manter conectado.
+- Atalhos de recuperação de senha e criação de conta (ainda sem integração).
+- Entrada e saída do painel em modo demonstrativo.
+
+> **Importante:** os formulários de login e cadastro ainda não se comunicam com o Backend. O login apenas abre o painel demonstrativo. O cadastro valida os campos no navegador, mas não cria nem salva uma conta. A integração real será feita quando os endpoints de autenticação e registro estiverem prontos.
+
 ### Visão geral
 - Resumo demonstrativo do movimento do dia.
 - Pedidos recentes e atalhos para tarefas frequentes.
