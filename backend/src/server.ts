@@ -2,7 +2,7 @@ import "dotenv/config";
 import app from "./app.js";
 import pool from "./config/database.js";
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 3001;
 
 async function iniciarServidor(): Promise<void> {
     try {
