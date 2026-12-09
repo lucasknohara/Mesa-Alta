@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { AppError } from "../errors/AppError.js";
 
-import { buscarRestaurantePorIdService, cadastrarRestauranteService, listarRestaurantesPorUsuarioService } from "../services/restauranteService.js";
+import { atualizarRestauranteService, buscarRestaurantePorIdService, cadastrarRestauranteService, listarRestaurantesPorUsuarioService } from "../services/restauranteService.js";
 import type { CriarRestauranteDTO, ListaRestauranteDTO, RestauranteDTO } from "../types/restaurante.js";
 
 
@@ -38,6 +38,19 @@ export async function buscarRestaurantePorIdController(req: Request, res: Respon
     const idRestaurante = Number(req.params.id);
 
     const resultado = await buscarRestaurantePorIdService(idUsuario, idRestaurante);
+
+    res.status(200).json(resultado);
+};
+
+export async function atualizarRestauranteController(req: Request, res: Response<RestauranteDTO>): Promise<void> {
+    if (!req.usuario) {
+        throw new AppError("Usuário não autenticado!", 401);
+    }
+
+    const idUsuario = req.usuario.id;
+    const idRestaurante = Number(req.params.id);
+
+    const resultado = await atualizarRestauranteService(idUsuario, idRestaurante, req.body);
 
     res.status(200).json(resultado);
 };

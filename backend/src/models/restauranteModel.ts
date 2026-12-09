@@ -52,3 +52,15 @@ export async function buscarRestaurantePorId(idUsuario: number, idRestaurante: n
 
     return resultado[0] ?? null;
 };
+
+export async function atualizarRestaurante(idUsuario: number, idRestaurante:number, nomeRestaurante: string, tipo: TipoRestaurante): Promise<RestauranteUsuarioRow[]> {
+    const [resultado] = await pool.execute<RestauranteUsuarioRow[]>(`
+        UPDATE restaurantes r
+        INNER JOIN restaurante_usuario ru
+            ON ru.id_restaurante = r.id
+        SET r.nome_restaurante = ?, r.tipo = ?
+        WHERE r.id = ? AND ru.id_usuario = ? AND ru.papel = 'DONO'
+    `, [nomeRestaurante, tipo, idRestaurante, idUsuario]);
+
+    return resultado;
+};

@@ -16,6 +16,11 @@ export interface CriarRestauranteDTO {
     tipo: TipoRestaurante;
 };
 
+export interface AtualizarRestauranteDTO {
+    nomeRestaurante: string;
+    tipo: TipoRestaurante;
+};
+
 export interface ListaRestauranteDTO {
     id: number;
     nomeRestaurante: string;
