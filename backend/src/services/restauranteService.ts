@@ -1,8 +1,8 @@
 import pool from "../config/database.js";
 import { AppError } from "../errors/AppError.js";
 
-import { criarRestaurante, criarAssociacao } from "../models/restauranteModel.js";
-import type { CriarRestauranteDTO, TipoRestaurante } from "../types/restaurante.js";
+import { criarRestaurante, criarAssociacao, listarRestaurantesPorUsuario } from "../models/restauranteModel.js";
+import type { CriarRestauranteDTO, ListaRestauranteDTO, TipoRestaurante } from "../types/restaurante.js";
 
 export async function cadastrarRestauranteService(idUsuario: number, dados: CriarRestauranteDTO): Promise<{id: number, nomeRestaurante: string, tipo: TipoRestaurante}> {
     const nome = dados.nomeRestaurante.trim();
@@ -48,4 +48,20 @@ export async function cadastrarRestauranteService(idUsuario: number, dados: Cria
     } finally {
         conn.release();
     };
+};
+
+export async function listarRestaurantesPorUsuarioService(idUsuario: number): Promise<ListaRestauranteDTO[]> {
+    if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) {
+        throw new AppError("Usuário inválido!", 400);
+    }
+
+    const restaurantes = await listarRestaurantesPorUsuario(idUsuario);
+
+    return restaurantes.map(restaurante => ({
+        id: restaurante.id,
+        nomeRestaurante: restaurante.nome_restaurante,
+        tipo: restaurante.tipo,
+        criadoEm: restaurante.criado_em,
+        papel: restaurante.papel
+    }));
 };

@@ -1,7 +1,17 @@
 import type { PoolConnection } from "mysql2/promise";
 import type { ResultSetHeader } from "mysql2";
+import type { RowDataPacket } from "mysql2";
 
 import type { PapelAssociacao, TipoRestaurante } from "../types/restaurante.js";
+import pool from "../config/database.js";
+
+interface RestauranteUsuarioRow extends RowDataPacket {
+    id: number;
+    nome_restaurante: string;
+    tipo: TipoRestaurante;
+    criado_em: Date;
+    papel: PapelAssociacao;
+};
 
 export async function criarRestaurante(nomeRestaurante: string, tipo: TipoRestaurante, conn: PoolConnection): Promise<number> {
     const [resultado] = await conn.execute<ResultSetHeader>(`
@@ -17,4 +27,16 @@ export async function criarAssociacao(idUsuario: number, idRestaurante: number, 
         INSERT INTO restaurante_usuario (id_usuario, id_restaurante, papel)
         VALUES (?, ?, ?)        
     `, [idUsuario, idRestaurante, papel]);
+};
+
+export async function listarRestaurantesPorUsuario(idUsuario: number): Promise<RestauranteUsuarioRow[]> {
+    const [resultado] = await pool.execute<RestauranteUsuarioRow[]>(`
+        SELECT r.id, r.nome_restaurante, r.tipo, r.criado_em, ru.papel FROM restaurantes r
+        INNER JOIN restaurante_usuario ru
+            ON ru.id_restaurante = r.id
+        WHERE ru.id_usuario = ?
+        ORDER BY r.criado_em DESC
+    `, [idUsuario]);
+
+    return resultado;
 };

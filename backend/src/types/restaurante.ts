@@ -15,3 +15,11 @@ export interface CriarRestauranteDTO {
     nomeRestaurante: string;
     tipo: TipoRestaurante;
 };
+
+export interface ListaRestauranteDTO {
+    id: number;
+    nomeRestaurante: string;
+    tipo: TipoRestaurante;
+    criadoEm: Date;
+    papel: PapelAssociacao;
+};
