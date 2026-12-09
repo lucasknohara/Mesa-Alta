@@ -40,3 +40,15 @@ export async function listarRestaurantesPorUsuario(idUsuario: number): Promise<R
 
     return resultado;
 };
+
+export async function buscarRestaurantePorId(idUsuario: number, idRestaurante: number): Promise<RestauranteUsuarioRow | null> {
+    const [resultado] = await pool.execute<RestauranteUsuarioRow[]>(`
+        SELECT r.id, r.nome_restaurante, r.tipo, r.criado_em, ru.papel FROM restaurantes r
+        INNER JOIN restaurante_usuario ru
+            ON ru.id_restaurante = r.id
+        WHERE ru.id_usuario = ? AND ru.id_restaurante = ?
+        LIMIT 1
+    `, [idUsuario, idRestaurante]);
+
+    return resultado[0] ?? null;
+};

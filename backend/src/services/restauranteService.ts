@@ -1,8 +1,8 @@
 import pool from "../config/database.js";
 import { AppError } from "../errors/AppError.js";
 
-import { criarRestaurante, criarAssociacao, listarRestaurantesPorUsuario } from "../models/restauranteModel.js";
-import type { CriarRestauranteDTO, ListaRestauranteDTO, TipoRestaurante } from "../types/restaurante.js";
+import { criarRestaurante, criarAssociacao, listarRestaurantesPorUsuario, buscarRestaurantePorId } from "../models/restauranteModel.js";
+import type { CriarRestauranteDTO, ListaRestauranteDTO, RestauranteDTO, TipoRestaurante } from "../types/restaurante.js";
 
 export async function cadastrarRestauranteService(idUsuario: number, dados: CriarRestauranteDTO): Promise<{id: number, nomeRestaurante: string, tipo: TipoRestaurante}> {
     const nome = dados.nomeRestaurante.trim();
@@ -64,4 +64,28 @@ export async function listarRestaurantesPorUsuarioService(idUsuario: number): Pr
         criadoEm: restaurante.criado_em,
         papel: restaurante.papel
     }));
+};
+
+export async function buscarRestaurantePorIdService(idUsuario: number, idRestaurante: number): Promise<RestauranteDTO> {
+    if (!Number.isSafeInteger(idRestaurante) || idRestaurante <= 0) {
+        throw new AppError("Restaurante inválido!", 400);
+    }
+
+    if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) {
+        throw new AppError("Usuário inválido!", 400);
+    }
+
+    const restaurante = await buscarRestaurantePorId(idUsuario, idRestaurante);
+
+    if (restaurante === null) {
+        throw new AppError("Restaurante não encontrado!", 404);
+    }
+
+    return {
+        id: restaurante.id,
+        nomeRestaurante: restaurante.nome_restaurante,
+        tipo: restaurante.tipo,
+        criadoEm: restaurante.criado_em,
+        papel: restaurante.papel
+    };
 };
